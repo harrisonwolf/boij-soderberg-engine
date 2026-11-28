@@ -21,19 +21,23 @@ Historical outputs and research artifacts are kept in-repo for reproducibility. 
 
 ## Performance vs. Macaulay2
 
-On a task-matched benchmark (same machine, same candidate families, same BEH/LLBC checks, program CPU time), the engine runs roughly **70–115× faster** than an equivalent Macaulay2 implementation, and at large problem sizes Macaulay2 becomes impractically slow — 17 minutes for a 20.7M search versus 11 seconds, and it had not finished a 15.9M search after 25 minutes. Because it must materialize the entire candidate list, it also eventually runs out of memory once that list outgrows RAM (as it did on the lighter hardware the 2024 research ran on).
+On a task-matched benchmark (same machine, same candidate families, same BEH/LLBC checks, program CPU time), the engine runs roughly **60–170× faster** (median about 100×) than an equivalent Macaulay2 implementation, and at large problem sizes Macaulay2 becomes impractically slow — 17 minutes for a 20.7M search versus 11 seconds. (Macaulay2 was not run on the 15.9M search, so no timing is recorded for it.) Because it must materialize the entire candidate list, it also eventually runs out of memory once that list outgrows RAM (as it did on the lighter hardware the 2024 research ran on).
 
 | codim | sequences (`n`) | C++ | Macaulay2 | speedup |
 | ---: | ---: | ---: | ---: | ---: |
 | 5 | 1,221,759 | 0.88 s | 100.6 s | 114× |
 | 6 | 906,192 | 0.81 s | 93.1 s | 115× |
-| 7 | 1,184,040 | 1.79 s | 156.4 s | 87× |
+| 7 | 1,184,040 | 1.79 s | 156.4 s | 88× |
 | 3 | 20,708,500 | 11.0 s | 1,021 s (~17 min) | 93× |
-| 6 | 15,890,700 | 20.6 s | >25 min (unfinished) | — |
+| 6 | 15,890,700 | 20.6 s | not run | — |
 
 Full data across codimensions 3–7: [`data/processed/benchmarks/benchmark_results.csv`](data/processed/benchmarks/benchmark_results.csv). The "bad one" counts are identical across the C++ engine, Macaulay2's built-in `pureBetti`, and a Macaulay2 transcription of the same algorithm, so this is a same-task comparison, not same-answer-different-work.
 
-In the 2024 research campaign the engine swept on the order of tens of billions of degree sequences (codimension 3 out to degree 7,100), collecting counterexamples — a scale Macaulay2 cannot reach.
+In the 2024 research campaign the engine swept on the order of tens of billions of degree sequences, collecting counterexamples — a scale Macaulay2 cannot reach. The exact total, maximum degree and run time are not recorded in this repository.
+
+## Known issue: `is_degen`
+
+`is_degen` (src/test_funcs.cc) returns true for every codimension >= 3 (its trailing `if(curr_div != 1) return true;` makes all paths true), so `gen_deg_seqs_v2` returns nothing for codimension >= 3. The test suite pins this current behavior. The search and bad-sequence code (`find_bad_degree_sequences`, `find_large_betti_sequences`, `bad_one_generator`) uses `gen_deg_seqs`, which never calls `is_degen`, so those results are not affected. The intended definition of "degenerate" has not been confirmed, so the function is left unchanged.
 
 ## Build
 

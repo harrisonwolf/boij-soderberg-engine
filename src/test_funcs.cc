@@ -176,6 +176,9 @@ bool test_conjs_v2(vector<int> D){
 	return true;
 }
 
+// NOTE: known issue. For c >= 3 every path returns true (the trailing check returns
+// true whenever the loop did not already), so gen_deg_seqs_v2 is empty for c >= 3.
+// Tests pin this current behavior; the intended definition is unconfirmed. See README.
 bool is_degen(vector<int> D){
 	int c = D.size()-1;
 	int curr_div = 1;
